@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Panel — Guild Glory Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: #dbeafe;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(34,211,238,.14), transparent 60%),
+      radial-gradient(800px 500px at -10% 110%, rgba(16,185,129,.10), transparent 60%),
+      linear-gradient(160deg, #050b16 0%, #071426 55%, #050b16 100%);
+    padding: 0 18px 40px;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 1020px; margin: 0 auto; padding: 14px 4px 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .shield {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 19px;
+    background: linear-gradient(145deg, rgba(34,211,238,.25), rgba(16,185,129,.15));
+    border: 1px solid rgba(56,189,248,.35);
+    box-shadow: 0 0 18px -4px rgba(34,211,238,.6);
+  }
+  .brand .name { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: .4px; color: #f0f9ff; line-height: 1; }
+  .live-pill {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #34d399;
+    border: 1px solid rgba(52,211,153,.45); background: rgba(16,185,129,.12);
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .live-pill::before { content: "● "; font-size: 8px; vertical-align: 1px; }
+  .admin-chip {
+    display: flex; align-items: center; gap: 9px;
+    background: rgba(13,27,48,.85); border: 1px solid rgba(56,189,248,.25);
+    border-radius: 999px; padding: 5px 14px 5px 6px;
+  }
+  .admin-chip .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(145deg, #0ea5e9, #22d3ee);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px; color: #04121f;
+  }
+  .admin-chip .who { line-height: 1.05; }
+  .admin-chip .who b { display: block; font-size: 13px; color: #f0f9ff; }
+  .admin-chip .who span { font-size: 10px; color: #7dd3fc; letter-spacing: .8px; text-transform: uppercase; }
+  body.embed .topbar { display: none; }
+  body.embed { padding: 14px 14px 34px; }
+  .wrap { max-width: 1020px; margin: 0 auto; }
+  h1 {
+    font-family: 'Rajdhani', sans-serif; font-size: 34px; font-weight: 700;
+    color: #f0f9ff; letter-spacing: .5px; margin-top: 10px;
+  }
+  .sub { color: #7fb8dd; font-size: 14px; margin: 2px 0 18px; }
+  .tabs { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tab {
+    font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: .3px;
+    color: #9fc6e8; background: rgba(13,27,48,.8); border: 1px solid rgba(56,189,248,.22);
+    padding: 9px 20px; border-radius: 11px; cursor: pointer; transition: all .18s;
+  }
+  .tab:hover { color: #e0f2fe; border-color: rgba(56,189,248,.5); }
+  .tab.active {
+    color: #04121f; border-color: transparent;
+    background: linear-gradient(90deg, #22d3ee, #38bdf8);
+    box-shadow: 0 6px 22px -6px rgba(34,211,238,.65);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: linear-gradient(180deg, rgba(15,32,56,.92), rgba(10,22,40,.92));
+    border: 1px solid rgba(56,189,248,.16); border-radius: 15px;
+    padding: 17px 19px; margin-bottom: 14px;
+    box-shadow: 0 12px 30px -14px rgba(0,0,0,.7);
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .tid { font-family: 'Rajdhani', sans-serif; font-size: 17px; font-weight: 700; color: #38bdf8; letter-spacing: .5px; }
+  .pill {
+    font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+    padding: 4px 11px; border-radius: 999px; border: 1px solid;
+  }
+  .pill.open { color: #facc15; background: rgba(234,179,8,.14); border-color: rgba(234,179,8,.45); }
+  .pill.closed { color: #f87171; background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.45); }
+  .pill.resolved { color: #4ade80; background: rgba(34,197,94,.14); border-color: rgba(34,197,94,.45); }
+  .subj { font-family: 'Rajdhani', sans-serif; font-size: 21px; font-weight: 700; color: #f0f9ff; line-height: 1.15; }
+  .meta { font-size: 12.5px; color: #6f9fc4; margin: 3px 0 8px; }
+  .desc { font-size: 14.5px; color: #c3d9ee; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+  .last {
+    margin-top: 11px; padding: 9px 12px; font-size: 13.5px; color: #b9d6f2;
+    border-left: 3px solid #22d3ee; background: rgba(34,211,238,.07); border-radius: 0 9px 9px 0;
+  }
+  .last b { color: #7dd3fc; }
+  input[type="file"] {
+    width: 100%; margin-top: 13px; padding: 11px 13px;
+    background: rgba(4,12,24,.75); color: #7fb8dd;
+    border: 1px dashed rgba(56,189,248,.45); border-radius: 11px;
+    font-family: inherit; font-size: 14px; outline: none; cursor: pointer;
+  }
+  textarea, input[type="number"] {
+    width: 100%; margin-top: 13px; padding: 11px 13px; resize: vertical;
+    background: rgba(4,12,24,.75); color: #e0f2fe;
+    border: 1px solid rgba(56,189,248,.22); border-radius: 11px;
+    font-family: inherit; font-size: 14px; outline: none; transition: border-color .15s;
+  }
+  textarea:focus, input[type="number"]:focus { border-color: rgba(56,189,248,.65); }
+  textarea::placeholder, input::placeholder { color: #4d6f8f; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  button.act {
+    font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: .3px;
+    padding: 9px 18px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; transition: all .15s;
+  }
+  button.act:disabled { opacity: .45; cursor: wait; }
+  button.primary { color: #04121f; background: linear-gradient(90deg, #22d3ee, #38bdf8); box-shadow: 0 6px 18px -6px rgba(34,211,238,.7); }
+  button.primary:hover { filter: brightness(1.12); }
+  button.st-open { color: #facc15; background: rgba(234,179,8,.10); border-color: rgba(234,179,8,.4); }
+  button.st-resolved { color: #4ade80; background: rgba(34,197,94,.10); border-color: rgba(34,197,94,.4); }
+  button.st-closed { color: #f87171; background: rgba(239,68,68,.10); border-color: rgba(239,68,68,.4); }
+  button.st-open:hover, button.st-resolved:hover, button.st-closed:hover { filter: brightness(1.35); }
+  .big-price { font-family: 'Rajdhani', sans-serif; font-size: 40px; font-weight: 700; color: #f0f9ff; }
+  .big-price span { font-size: 16px; color: #7fb8dd; font-weight: 600; letter-spacing: 1px; }
+  .hint { font-size: 13px; color: #6f9fc4; margin-top: 7px; line-height: 1.5; }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  #status {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(80px);
+    background: rgba(10,24,44,.96); color: #bae6fd; border: 1px solid rgba(56,189,248,.4);
+    padding: 11px 22px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    box-shadow: 0 14px 34px -10px rgba(0,0,0,.8); transition: transform .25s; z-index: 50;
+    max-width: 92vw; text-align: center;
+  }
+  #status.show { transform: translateX(-50%) translateY(0); }
+  .loading { color: #7fb8dd; font-size: 15px; padding: 22px 4px; }
+
+  /* small phones (320-480px): wrap the topbar, tabs and buttons */
+  @media (max-width: 480px) {
+    body { padding: 0 10px 28px; }
+    .topbar { flex-wrap: wrap; gap: 8px; padding: 10px 2px 8px; }
+    .admin-chip { display: none; }
+    h1 { font-size: 22px; }
+    .sub { font-size: 12px; }
+    .tabs { flex-wrap: wrap; gap: 6px; }
+    .tab { flex: 1 1 calc(50% - 6px); padding: 10px 8px; font-size: 13px; text-align: center; }
+    .card { padding: 12px; }
+    .btns { flex-wrap: wrap; }
+    .btns button { flex: 1 1 auto; min-height: 40px; }
+    input, textarea, select { font-size: 16px; }
+  }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 27px; }
+    .tab { padding: 8px 15px; font-size: 15px; }
+    .brand .name { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="shield">🛡️</div>
+      <div>
+        <div class="name">Guild Glory Shop</div>
+      </div>
+      <span class="live-pill">LIVE</span>
+    </div>
+    <div class="admin-chip">
+      <div class="avatar">A</div>
+      <div class="who"><b>Admin</b><span>Control Panel</span></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <h1>Admin Panel</h1>
+    <p class="sub">Support reply + status, credit price, aur guest pool upload — sab yahin se.</p>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="tickets">🎫 Support Tickets</button>
+      <button class="tab" data-tab="price">💰 Credit Price</button>
+      <button class="tab" data-tab="pool">🎮 Guest Pool</button>
+    </div>
+
+    <section id="tickets" class="panel active">
+      <div id="tlist"><div class="loading">Loading tickets…</div></div>
+    </section>
+
+    <section id="price" class="panel">
+      <div class="card">
+        <div class="meta">CURRENT CREDIT PRICE</div>
+        <div class="big-price"><span id="curPrice">₹ —</span></div>
+        <input type="number" id="priceInput" min="1" step="1" placeholder="Naya price daalo (₹ me)">
+        <div class="btns">
+          <button class="act primary" id="savePrice">Save Price</button>
+        </div>
+        <p class="hint">Ye price Buy Credits me turant apply hoga. 1 credit = ye amount.</p>
+      </div>
+    </section>
+
+    <section id="pool" class="panel">
+      <div class="card">
+        <div class="subj" style="font-size:19px;">Guest Pool — Bache hue IDs</div>
+        <div class="btns" style="margin-top:10px;">
+          <span class="pill open" id="poolTotal">Total: —</span>
+          <span class="pill resolved" id="poolRemaining">Bache (ready): —</span>
+          <span class="pill closed" id="poolUsed">Use hue: —</span>
+        </div>
+        <p class="hint" id="poolStatus">Pool status load ho raha hai…</p>
+        <div id="poolList" style="margin-top:10px;"></div>
+        <div class="btns">
+          <button class="act st-closed" id="poolDeleteAll">Saare bache hue IDs delete karo</button>
+        </div>
+        <p class="hint">Delete kiya hua ID kabhi use nahi hoga. Launch me hamesha admin ka LATEST diya hua ID pehle use hota hai.</p>
+      </div>
+      <div class="card">
+        <div class="subj" style="font-size:19px;">Naye IDs Upload Karo</div>
+        <input type="file" id="poolFile" accept=".json,.txt,application/json,text/plain">
+        <p class="hint">JSON file choose karo (accounts export wali) — file ke saare IDs pool me jud jayenge aur sab se pehle use honge.</p>
+        <textarea id="poolText" class="mono" rows="6" placeholder='[{"uid":"1234567890","password":"pass","region":"IND"}]&#10;ya har line: UID:PASSWORD'></textarea>
+        <div class="btns">
+          <button class="act primary" id="uploadPool">Upload IDs (text se)</button>
+        </div>
+        <p class="hint">Upload ki hui IDs seedha launch pool me jati hain aur sab se pehle use hoti hain. Agar pool me 4+ valid IDs hain to squad seedha inhi se banta hai.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="status"></div>
+
+<script>
+  if (new URLSearchParams(location.search).has('embed') || window.self !== window.top) {
+    document.body.classList.add('embed');
+  }
+  var tabs = document.querySelectorAll('.tab');
+  var panels = {tickets:document.getElementById('tickets'), price:document.getElementById('price'), pool:document.getElementById('pool')};
+  var statusTimer = null;
+  function showStatus(msg){
+    var el = document.getElementById('status');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function(){ el.classList.remove('show'); }, 3400);
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){
+    tabs.forEach(function(x){x.classList.remove('active')});
+    Object.values(panels).forEach(function(p){p.classList.remove('active')});
+    t.classList.add('active'); panels[t.getAttribute('data-tab')].classList.add('active');
+    if (t.getAttribute('data-tab')==='tickets') loadTickets();
+    if (t.getAttribute('data-tab')==='price') loadPrice();
+    if (t.getAttribute('data-tab')==='pool') loadPoolStatus();
+  }); });
+  function esc(s){ return String(s||'').replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }); }
+  async function loadTickets(){
+    var box = document.getElementById('tlist');
+    box.innerHTML = '<div class="loading">Loading tickets…</div>';
+    try{
+      var r = await fetch('/api/shop/support/tickets',{credentials:'same-origin'});
+      if(r.status===401){box.innerHTML='<div class="loading">Login karo: /auth</div>';return;}
+      if(r.status===403){box.innerHTML='<div class="loading">Sirf admin ke liye hai ye panel.</div>';return;}
+      var d = await r.json(); var t = d.tickets||[];
+      if(!t.length){box.innerHTML='<div class="loading">Koi ticket nahi hai. 🎉</div>';return;}
+      box.innerHTML = t.map(function(x, i){
+        var st = x.status||'Open';
+        var cls = st==='Resolved' ? 'resolved' : (st==='Closed' ? 'closed' : 'open');
+        var lm = x.last_message ? '<div class="last"><b>'+(x.last_message.is_admin?'Admin':'User')+':</b> '+esc(x.last_message.body)+'</div>' : '';
+        return '<div class="card" data-id="'+esc(x.id)+'"><div class="row"><span class="tid">#'+(i+1)+'</span><span class="pill '+cls+'">'+esc(st)+'</span></div>'
+          +'<div class="subj">'+esc(x.subject)+'</div><div class="meta">'+esc(x.category)+(x.payment_order_id?' · Order '+esc(x.payment_order_id):'')+' · user #'+esc(x.user_id)+'</div>'
+          +'<div class="desc">'+esc(x.description)+'</div>'+lm
+          +'<textarea rows="2" placeholder="Reply likho..."></textarea>'
+          +'<div class="btns"><button class="act primary" data-act="reply">Send Reply</button>'
+          +'<button class="act st-open" data-act="Open">Open</button>'
+          +'<button class="act st-resolved" data-act="Resolved">Resolved</button>'
+          +'<button class="act st-closed" data-act="Closed">Closed</button></div></div>';
+      }).join('');
+    }catch(e){ box.innerHTML = '<div class="loading">Load fail: '+esc(e)+'</div>'; }
+  }
+  document.getElementById('tlist').addEventListener('click', async function(ev){
+    var b = ev.target.closest('button'); if(!b) return;
+    var card = b.closest('.card'); var id = card.getAttribute('data-id'); var act = b.getAttribute('data-act');
+    b.disabled = true;
+    try{
+      if(act==='reply'){
+        var body = card.querySelector('textarea').value.trim();
+        if(!body){ showStatus('Reply khali hai — pehle kuch likho.'); return; }
+        var r = await fetch('/api/shop/support/tickets/'+encodeURIComponent(id)+'/messages',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({body:body})});
+        if(!r.ok) throw new Error((await r.json().catch(function(){return{};})).detail||'Reply fail');
+        showStatus('Reply bhej diya gaya ✓');
+      }else{
+        var r2 = await fetch('/api/shop/support/tickets/'+encodeURIComponent(id),{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:act})});
+        if(!r2.ok) throw new Error((await r2.json().catch(function(){return{};})).detail||'Status fail');
+        showStatus('Ticket status: '+act+' ✓');
+      }
+      await loadTickets();
+    }catch(e){ showStatus(String(e.message||e)); }
+    b.disabled = false;
+  });
+  async function loadPrice(){
+    try{
+      var r = await fetch('/api/admin/settings',{credentials:'same-origin'});
+      var d = await r.json();
+      document.getElementById('curPrice').textContent = '₹ ' + d.credit_price_inr;
+      document.getElementById('priceInput').value = d.credit_price_inr;
+    }catch(e){ document.getElementById('curPrice').textContent = '—'; }
+  }
+  document.getElementById('savePrice').addEventListener('click', async function(){
+    var v = parseFloat(document.getElementById('priceInput').value);
+    if(!v || v<=0){ showStatus('Sahi price daalo.'); return; }
+    try{
+      var r = await fetch('/api/admin/price',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({credit_price_inr:v})});
+      var d = await r.json();
+      if(!r.ok) throw new Error(d.detail||'Save fail');
+      showStatus(d.message||'Price saved ✓'); loadPrice();
+    }catch(e){ showStatus(String(e.message||e)); }
+  });
+  async function loadPoolStatus(){
+    try{
+      var r = await fetch('/api/admin/pool/status',{credentials:'same-origin'});
+      var d = await r.json();
+      if(!r.ok){ document.getElementById('poolStatus').textContent = d.detail||'Pool status load nahi hua.'; return; }
+      var remaining = (d.remaining!=null ? d.remaining : (d.pool_total||0));
+      document.getElementById('poolTotal').textContent = 'Total: ' + (d.total!=null ? d.total : remaining);
+      document.getElementById('poolRemaining').textContent = 'Bache (ready): ' + remaining;
+      document.getElementById('poolUsed').textContent = 'Use hue: ' + (d.used||0);
+      document.getElementById('poolStatus').textContent = 'Bache hue IDs (latest upload pehle use hoga):';
+      var rec = d.recent||[];
+      document.getElementById('poolList').innerHTML = rec.length ? rec.map(function(x){
+        return '<div class="row"><span class="mono" style="font-size:13px;">'+esc(x.uid)+'</span><span class="meta">'+esc(x.region||'')+'</span><button class="act st-closed" data-del="'+esc(x.uid)+'">Delete</button></div>';
+      }).join('') : '<p class="hint">Pool khali hai — naye IDs upload karo.</p>';
+    }catch(e){ document.getElementById('poolStatus').textContent = 'Pool status load nahi hua.'; }
+  }
+  document.getElementById('poolList').addEventListener('click', async function(ev){
+    var b = ev.target.closest('button[data-del]'); if(!b) return;
+    var uid = b.getAttribute('data-del');
+    if(!confirm('Ye ID delete kar dein? Ye kabhi use nahi hoga. UID: '+uid)) return;
+    b.disabled = true;
+    try{
+      var r = await fetch('/api/admin/pool/delete',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:uid})});
+      var d = await r.json();
+      if(!r.ok) throw new Error(d.detail||'Delete fail');
+      showStatus('ID delete ho gaya ('+(d.deleted||0)+') ✓');
+      await loadPoolStatus();
+    }catch(e){ showStatus(String(e.message||e)); }
+    b.disabled = false;
+  });
+  document.getElementById('poolDeleteAll').addEventListener('click', async function(){
+    if(!confirm('Saare bache hue IDs delete kar dein? Ye wapas nahi ayenge.')) return;
+    try{
+      var r = await fetch('/api/admin/pool/delete',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({all:true})});
+      var d = await r.json();
+      if(!r.ok) throw new Error(d.detail||'Delete fail');
+      showStatus('Saare bache IDs delete ho gaye ('+(d.deleted||0)+') ✓');
+      await loadPoolStatus();
+    }catch(e){ showStatus(String(e.message||e)); }
+  });
+  document.getElementById('poolFile').addEventListener('change', async function(ev){
+    var f = ev.target.files && ev.target.files[0];
+    if(!f) return;
+    try{
+      var text = await f.text();
+      if(!text.trim()){ showStatus('File khali hai.'); return; }
+      var r = await fetch('/api/admin/pool/upload',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})});
+      var d = await r.json();
+      if(r.ok){
+        showStatus('File upload ho gaya ✓ Added: '+d.added+' | Duplicates: '+d.skipped_duplicates+' | Total: '+d.total);
+        await loadPoolStatus();
+      }else{
+        showStatus(d.detail||'Upload fail');
+      }
+    }catch(e){ showStatus(String(e.message||e)); }
+    ev.target.value = '';
+  });
+  document.getElementById('uploadPool').addEventListener('click', async function(){
+    var text = document.getElementById('poolText').value.trim();
+    if(!text){ showStatus('Pehle IDs paste karo.'); return; }
+    try{
+      var r = await fetch('/api/admin/pool/upload',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})});
+      var d = await r.json();
+      if(r.ok){
+        var msg = 'Added: '+d.added+' | Duplicates: '+d.skipped_duplicates+' | Total: '+d.total;
+        document.getElementById('poolStatus').textContent = msg;
+        showStatus('Pool upload ho gaya ✓');
+        await loadPoolStatus();
+      }else{
+        document.getElementById('poolStatus').textContent = d.detail||'Upload fail';
+      }
+    }catch(e){ document.getElementById('poolStatus').textContent = String(e.message||e); }
+  });
+  // Auto-refresh tickets while the panel is open (skips while typing).
+  setInterval(function(){
+    if (document.visibilityState !== 'visible') return;
+    var a = document.activeElement;
+    if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' || a.tagName === 'SELECT')) return;
+    if (panels.tickets.classList.contains('active')) loadTickets();
+    else if (panels.pool.classList.contains('active')) loadPoolStatus();
+  }, 15000);
+  loadTickets();
+</script>
+</body>
+</html>
